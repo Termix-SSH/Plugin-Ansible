@@ -54,6 +54,19 @@ function sh(script: string) {
 const dir = "~/proj";
 
 describe("scripts on a real shell", () => {
+  it("creates and reads a nested file with BSD-style realpath", () => {
+    const bsdRealpath =
+      'realpath() { [ "$#" -eq 1 ] && command realpath "$1"; }\n';
+    const file = "group_vars/test/settings.yml";
+    expect(
+      sh(bsdRealpath + writeFileScript("~/bsd", file, "ok: true\n", false))
+        .code,
+    ).toBe(0);
+    expect(sh(bsdRealpath + readFileScript("~/bsd", file)).out).toBe(
+      "ok: true\n",
+    );
+  });
+
   it("saves, reads and lists files, with a syntax check", () => {
     expect(
       sh(writeFileScript(dir, "site.yml", "- hosts: all\n", true)).code,
